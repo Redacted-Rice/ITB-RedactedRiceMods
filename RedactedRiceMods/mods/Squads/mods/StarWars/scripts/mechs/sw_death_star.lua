@@ -76,13 +76,11 @@ modApi:setText("StarWars_DeathStar_Capacitors_Tooltip",
 modApi:setText("StarWars_DeathStar_Detectors_Tooltip",
 		"When powered, doubles Priming Laser range from allies. Applied after move bonuses")
 
-mech_forge:registerMechUpgrade("StarWars_DeathStarMech", mech_forge.VANILLA_UPGRADES.HEALTH, {
-		label = "Force Drain",
+mech_forge:registerMechUpgrade("StarWars_DeathStarMech", mech_forge.VANILLA_UPGRADES.HEALTH, "Force Drain", {
 		tooltip = "StarWars_DeathStar_Capacitors_Tooltip",
 		coreSlots = 2,
 })
-mech_forge:registerMechUpgrade("StarWars_DeathStarMech", mech_forge.VANILLA_UPGRADES.MOVE, {
-		label = "Detectors",
+mech_forge:registerMechUpgrade("StarWars_DeathStarMech", mech_forge.VANILLA_UPGRADES.MOVE, "Detectors", {
 		tooltip = "StarWars_DeathStar_Detectors_Tooltip",
 })
 
