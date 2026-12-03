@@ -98,12 +98,10 @@ Weapon_Texts.StarWars_TIEFighter_AssemblyLineA_Tooltip =
 Weapon_Texts.StarWars_TIEFighter_AssemblyLineB_Tooltip =
 		Weapon_Texts.StarWars_TIEFighter_AssemblyLineA_Tooltip
 
-mech_forge:registerMechUpgrade(baseType, mech_forge.VANILLA_UPGRADES.HEALTH, {
-	label = "Cloning Bay A",
+mech_forge:registerMechUpgrade(baseType, mech_forge.VANILLA_UPGRADES.HEALTH, "Cloning Bay A", {
 	tooltip = "StarWars_TIEFighter_AssemblyLineA_Tooltip",
 })
-mech_forge:registerMechUpgrade(baseType, mech_forge.VANILLA_UPGRADES.MOVE, {
-	label = "Cloning Bay B",
+mech_forge:registerMechUpgrade(baseType, mech_forge.VANILLA_UPGRADES.MOVE, "Cloning Bay B", {
 	tooltip = "StarWars_TIEFighter_AssemblyLineB_Tooltip",
 })
 

@@ -102,8 +102,7 @@ _G[baseType].ApplyForgePawnType = function(pawn)
 end
 
 _G[baseType].RegisterForgeUpgrades = function(mechType)
-	mech_forge:registerMechUpgrade(mechType, mech_forge.VANILLA_UPGRADES.MOVE, {
-		label = "Thermal Venting",
+	mech_forge:registerMechUpgrade(mechType, mech_forge.VANILLA_UPGRADES.MOVE, "Thermal Venting", {
 		tooltip = "StarWars_ATAT_Insulated_Tooltip",
 		onPowered = function(_, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
@@ -112,8 +111,7 @@ _G[baseType].RegisterForgeUpgrades = function(mechType)
 			_G[baseType].ApplyForgePawnType(pawn)
 		end,
 	})
-	mech_forge:registerMechUpgrade(mechType, mech_forge.VANILLA_UPGRADES.HEALTH, {
-		label = "Heavy Plating",
+	mech_forge:registerMechUpgrade(mechType, mech_forge.VANILLA_UPGRADES.HEALTH, "Heavy Plating", {
 		tooltip = "StarWars_ATAT_Armored_Tooltip",
 		onPowered = function(_, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
