@@ -129,15 +129,15 @@ function customSkill.undoBoosted(mission, pawn, undonePosition)
 	initGameSaveData()
 	local pawnId = pawn:GetId()
 
-	-- If we added shield, then remove it
+	-- If we added boosted, then remove it
 	if GAME.more_plus.rally.boosted_by_effect[pawnId] then
 		if GAME.more_plus.rally.boosted_by_effect[pawnId].self then
 			logger.logDebug(SUBMODULE, "Pawn %d (self) was not boosted before Rally, removing boosted on undo", pawnId)
-			pawn:SetShield(false)
+			pawn:SetBoosted(false)
 		end
 		for adjPawnId, _ in pairs(GAME.more_plus.rally.boosted_by_effect[pawnId].adjPawns) do
 			logger.logDebug(SUBMODULE, "Pawn %d (adj) was not boosted before Rally, removing boosted on undo", pawnId)
-			Board:GetPawn(adjPawnId):SetShield(false)
+			Board:GetPawn(adjPawnId):SetBoosted(false)
 		end
 	end
 	GAME.more_plus.rally.boosted_by_effect[pawnId] = nil
