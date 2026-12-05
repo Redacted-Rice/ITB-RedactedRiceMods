@@ -909,19 +909,27 @@ local function executeWithState(newPreviewState, fn, queuedPawnId)
 
 	local activeList = writeList or previewMarks[newPreviewState]
 
-	fn()
+	-- If fn throws we must still restore the previous state. Otherwise previewState
+	-- stays stuck and every later preview wrapper (which needs STATE_NONE) is disabled.
+	local fnOk, fnErr = pcall(fn)
 
-	if isQueuedState then
-		-- Keep the list we opened. Do not reread previewMarks after fn.
-		-- (a nested build can retarget previewMarks).
-		queuedPreviewMarks[previewState][queuedPawnId] = writeList
+	if fnOk then
+		if isQueuedState then
+			-- Keep the list we opened. Do not reread previewMarks after fn.
+			-- (a nested build can retarget previewMarks).
+			queuedPreviewMarks[previewState][queuedPawnId] = writeList
+		end
+
+		wpDebugLog("queued write state=%s pawn=%s pending=%s marks=%d",
+				tostring(newPreviewState), tostring(queuedPawnId),
+				tostring(activeList and activeList._pendingGroups ~= nil), #(activeList or {}))
 	end
 
-	wpDebugLog("queued write state=%s pawn=%s pending=%s marks=%d",
-			tostring(newPreviewState), tostring(queuedPawnId),
-			tostring(activeList and activeList._pendingGroups ~= nil), #(activeList or {}))
-
 	previewState = prevState
+
+	if not fnOk then
+		error(fnErr, 0)
+	end
 end
 
 local function getTargetArea(self, p1, ...)
@@ -945,9 +953,15 @@ local function getTargetArea(self, p1, ...)
 			targetMarker:copy(actingMarker)
 			events.onTargetAreaShown:dispatch(targetMarker:unpack())
 
-			result = oldGetTargetAreas[skillId](self, p1, ...)
-			previewTargetArea = result
+			-- Always reset the state even if the weapon throws, then rethrow so the
+			-- original error is still reported. A stuck state disables all previews
+			local ok, res = pcall(oldGetTargetAreas[skillId], self, p1, ...)
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
+			previewTargetArea = result
 		end
 	end
 
@@ -980,9 +994,14 @@ local function getSecondTargetArea(self, p1, p2, ...)
 			secondTargetMarker:copy(actingMarker)
 			events.onSecondTargetAreaShown:dispatch(secondTargetMarker:unpack())
 
-			result = oldGetSecondTargetAreas[skillId](self, p1, p2, ...)
-			previewSecondTargetArea = result
+			-- Always reset the state even if the weapon throws (see getTargetArea)
+			local ok, res = pcall(oldGetSecondTargetAreas[skillId], self, p1, p2, ...)
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
+			previewSecondTargetArea = result
 		end
 	end
 
@@ -1017,8 +1036,13 @@ local function getSkillEffect(self, p1, p2, ...)
 				events.onSkillEffectShown:dispatch(effectMarker:unpack())
 			end
 
-			result = oldGetSkillEffects[skillId](self, p1, p2, ...)
+			-- Always reset the state even if the weapon throws (see getTargetArea)
+			local ok, res = pcall(oldGetSkillEffects[skillId], self, p1, p2, ...)
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
 
 		elseif pawn and matchesWeapon(skillId, pawn:GetQueuedWeapon(), pawn) then
 			previewState = STATE_QUEUED_SKILL
@@ -1032,9 +1056,15 @@ local function getSkillEffect(self, p1, p2, ...)
 			queuedPreviewMarks[previewState][pawnId] = {}
 			previewMarks[previewState] = queuedPreviewMarks[previewState][pawnId]
 
-			result = oldGetSkillEffects[skillId](self, p1, p2, ...)
-			queuedPreviewMarks[previewState][pawnId] = previewMarks[previewState]
+			local ok, res = pcall(oldGetSkillEffects[skillId], self, p1, p2, ...)
+			if ok then
+				queuedPreviewMarks[previewState][pawnId] = previewMarks[previewState]
+			end
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
 		end
 	end
 
@@ -1064,8 +1094,13 @@ local function getFinalEffect(self, p1, p2, p3, ...)
 				events.onFinalEffectShown:dispatch(finalEffectMarker:unpack())
 			end
 
-			result = oldGetFinalEffects[skillId](self, p1, p2, p3, ...)
+			-- Always reset the state even if the weapon throws (see getTargetArea)
+			local ok, res = pcall(oldGetFinalEffects[skillId], self, p1, p2, p3, ...)
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
 
 		elseif pawn and matchesWeapon(skillId, pawn:GetQueuedWeapon(), pawn) then
 			previewState = STATE_QUEUED_FINAL_EFFECT
@@ -1079,9 +1114,15 @@ local function getFinalEffect(self, p1, p2, p3, ...)
 			queuedPreviewMarks[previewState][pawnId] = {}
 			previewMarks[previewState] = queuedPreviewMarks[previewState][pawnId]
 
-			result = oldGetFinalEffects[skillId](self, p1, p2, p3, ...)
-			queuedPreviewMarks[previewState][pawnId] = previewMarks[previewState]
+			local ok, res = pcall(oldGetFinalEffects[skillId], self, p1, p2, p3, ...)
+			if ok then
+				queuedPreviewMarks[previewState][pawnId] = previewMarks[previewState]
+			end
 			previewState = STATE_NONE
+			if not ok then
+				error(res, 0)
+			end
+			result = res
 		end
 	end
 
@@ -1598,10 +1639,14 @@ local function overrideAllSkillMethods()
 		function skill.GetTargetArea(...)
 			getTargetAreaCallers[#getTargetAreaCallers + 1] = skillId
 
-			local result = getTargetArea(...)
+			-- Always pop the caller even if the weapon throws, then rethrow
+			local ok, result = pcall(getTargetArea, ...)
 
 			getTargetAreaCallers[#getTargetAreaCallers] = nil
 
+			if not ok then
+				error(result, 0)
+			end
 			return result
 		end
 	end
@@ -1612,10 +1657,13 @@ local function overrideAllSkillMethods()
 		function skill.GetSecondTargetArea(...)
 			getSecondTargetAreaCallers[#getSecondTargetAreaCallers + 1] = skillId
 
-			local result = getSecondTargetArea(...)
+			local ok, result = pcall(getSecondTargetArea, ...)
 
 			getSecondTargetAreaCallers[#getSecondTargetAreaCallers] = nil
 
+			if not ok then
+				error(result, 0)
+			end
 			return result
 		end
 	end
@@ -1626,10 +1674,13 @@ local function overrideAllSkillMethods()
 		function skill.GetSkillEffect(...)
 			getSkillEffectCallers[#getSkillEffectCallers + 1] = skillId
 
-			local result = getSkillEffect(...)
+			local ok, result = pcall(getSkillEffect, ...)
 
 			getSkillEffectCallers[#getSkillEffectCallers] = nil
 
+			if not ok then
+				error(result, 0)
+			end
 			return result
 		end
 	end
@@ -1640,10 +1691,13 @@ local function overrideAllSkillMethods()
 		function skill.GetFinalEffect(...)
 			getFinalEffectCallers[#getFinalEffectCallers + 1] = skillId
 
-			local result = getFinalEffect(...)
+			local ok, result = pcall(getFinalEffect, ...)
 
 			getFinalEffectCallers[#getFinalEffectCallers] = nil
 
+			if not ok then
+				error(result, 0)
+			end
 			return result
 		end
 	end
@@ -1654,8 +1708,13 @@ local function overrideAllSkillMethods()
 
 		function skill.GetTargetScore(...)
 			isScoring = true
-			local result = oldGetTargetScore(...)
+			-- Always clear isScoring even if the scorer throws, otherwise previews
+			-- stay disabled. Rethrow so the original error is still reported
+			local ok, result = pcall(oldGetTargetScore, ...)
 			isScoring = false
+			if not ok then
+				error(result, 0)
+			end
 			return result
 		end
 	end
