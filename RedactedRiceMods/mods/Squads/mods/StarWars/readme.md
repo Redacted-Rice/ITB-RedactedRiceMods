@@ -36,7 +36,7 @@ and customized upgrades for the specific mechs in the squad.
 Latest release: 2.0.0
 
 ## 2.0.0
-Released: XX/XX/2026
+Released: 12/4/2026
 
 compatible with:
 * ItB AE        1.2.93

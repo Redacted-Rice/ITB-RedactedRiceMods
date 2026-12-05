@@ -1,4 +1,4 @@
-# Redacted Rice Complete Mods v2.1
+# Redacted Rice Complete Mods v2.1.0
 All of RedactedRice's Mods for Into the Breach
 
 Created by Das Keifer
@@ -37,7 +37,7 @@ Please enjoy and contact us if you run into any issues!
 * InGameToolTip - v1.0.0 - Small helper for making vanilla-like tooltips on existing vanilla UI boxes or new UI elements
 * PassiveEffect - v2.0.0 - Helps with adding passive weapons to the game. This will handle automatically detecting if the weapon is powered and only call hooks when it is
 * PlusHelper - v1.0.0 - Shared helpers for CPLUS+ skill groups and pilot skill mod utilities
-* PawnTypeUtils - v1.1.1 - Functions to allow determining more detailed pawn types (using EasyEdit)
+* PawnTypeUtils - v1.1.2 - Functions to allow determining more detailed pawn types (using EasyEdit)
 * PredictableRandom - v1.3.0 - Get random numbers in a way that is repeatable for when undoing moves or resetting turns
 * SpaceDamageObject - v1.0.0 - Created by Lemonymous and incorporated due to dependencies. No changes made
 * ReplaceRepair - v3.0.1 - Global repair skill replacement API (vendored from Lemonymous, enhanced for Star Wars repairs)

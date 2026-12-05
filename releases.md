@@ -1,7 +1,7 @@
 # Releases
-Latest release: 2.1
+Latest release: 2.1.0
 
-## 2.1
+## 2.1.0
 * Star Wars 2.0.0 with new Empire squad (That has custom Mech upgrades!) and Darth Vader pilot
 * Several new libs: IgnoreLiquid, MoveThrough, InGameToolTip
 * Pulled in and enhanced existing libs: CustomEmitter, SpaceDamageObjects, ReplaceRepair
@@ -10,8 +10,10 @@ Latest release: 2.1
   * BoardUtils breakGrapple function
   * TraitReplace can replace vanilla/custom trait icons and use function-based names
   * Fixed WeaponPreview effect icons with replace repair
+  * Adding safe calls in WeaponPreview to make it more resilient to other script failures
+  * PawnTypeUtils guards missing spawn categories on custom enemy lists
 
-Released: XX/XX/2026
+Released: 12/4/2026
 
 Squads v5.0.0:
 * Moon Walkers   1.0.0
@@ -36,7 +38,7 @@ Libs v18.0.0:
 * MoveThrough        1.0.0
 * PassiveEffect      2.0.0
 * PlusHelper         1.0.0
-* PawnTypeUtils      1.1.1
+* PawnTypeUtils      1.1.2
 * PredictableRandom  1.3.0
 * SpaceDamageObject  1.0.0
 * ReplaceRepair      3.0.1

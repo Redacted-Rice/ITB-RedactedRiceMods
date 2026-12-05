@@ -63,7 +63,7 @@ Please enjoy and contact us if you run into any issues.
 Latest release: 1.1.1
 
 ## 1.1.1
-Released: XX/XX/2026
+Released: 12/4/2026
 
 compatible with:
 * ItB AE 	1.2.93
