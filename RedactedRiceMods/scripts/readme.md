@@ -24,7 +24,7 @@ Released: 05/04/2026
 Current Release: 1.8.2
 
 ### 1.8.2
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Added several target area related functions and helpers
 * Added breakGrapple fn
@@ -111,7 +111,7 @@ Released: 9/19/2026
 Current Release: 1.0.0
 
 ### 1.0.0
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Initial release. Pulled out mainly from More+ Pontoons/Admiral skills
 
@@ -119,7 +119,7 @@ Released: XX/XX/2026
 Current Release: 1.0.0
 
 ### 1.0.0
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Initial release. Pulled out mostly from Star Wars squad and forced-move skills
 
@@ -127,7 +127,7 @@ Released: XX/XX/2026
 Current Release: 1.0.0
 
 ### 1.0.0
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Initial release
 
@@ -166,7 +166,11 @@ Released: ?
 Initial Release.
 
 ## PawnTypeUtils
-Current Release: 1.1.1
+Current Release: 1.1.2
+
+### 1.1.2
+Released: 12/4/2026
+* Guard missing spawn categories on custom enemy lists (e.g. final battle) instead of erroring
 
 ### 1.1.1
 Released: 7/16/2026
@@ -193,7 +197,7 @@ Released: 10/15/2026
 Current Release: 3.0.1
 
 ### 3.0.1
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Pulled in from Lemonymous repo
 * Updated to support fn texts and supporting GetText ids for texts
@@ -203,7 +207,7 @@ Released: XX/XX/2026
 Current Release: 1.3.1
 
 ### 1.3.1
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Fixing issue where the first creation of randomizers was not repeatable
 
@@ -256,7 +260,7 @@ Copied from Lemonymous and updated to handle multiple traits by appending text t
 Current Release: 0.9.3
 
 ### 0.9.3
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Added support for fns instead of strings for trait descriptions and names
 * Added support for replacing vanilla icons instead of cycling them
@@ -317,9 +321,10 @@ Brought in from Lemonymous' repo in support of ArtilleryArc. No changes
 Current Release: 4.2.1
 
 ### 4.2.1
-Released: XX/XX/2026
+Released: 12/4/2026
 
 * Made to work with replace repair skills
+* Adding safe calls in WeaponPreview to make it more resilient to other script failures
 
 ### 4.2.0
 Released: 10/15/2026
