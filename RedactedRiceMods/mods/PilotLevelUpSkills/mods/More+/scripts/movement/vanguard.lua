@@ -1,13 +1,13 @@
 local customSkill = cplus_plus_ex.baseClasses.SkillActive:new{
-	id = "RrEager",
-	name = "Eager",
-	description = "Increase this Mech's deployment zone by 1 row to the southeast.",
+	id = "RrVanguard",
+	name = "Vanguard",
+	description = "Increase this Mech's deployment zone by 1 row to the southeast. If deployed furthest forward, gain a shield.",
 	reusability = cplus_plus_ex.REUSABLILITY.PER_PILOT,
 }
 
 customSkill.DEBUG = false
 local logger = memhack.logger
-local SUBMODULE = logger.register("More+", "Eager", customSkill.DEBUG)
+local SUBMODULE = logger.register("More+", "Vanguard", customSkill.DEBUG)
 
 more_plus:addCustomTraitIcon(customSkill)
 
@@ -18,6 +18,25 @@ function customSkill:_addPointIfNew(zone, seen, point)
 	end
 	seen[hash] = true
 	table.insert(zone, point)
+end
+
+-- True when no other mech is strictly further southeast / forward.
+function customSkill:_isFurthestForward(pawn)
+	local space = pawn:GetSpace()
+	if not Board:IsValid(space) then
+		return false
+	end
+
+	local myId = pawn:GetId()
+	for otherId = 0, 2 do
+		if otherId ~= myId then
+			local other = Board:GetPawn(otherId)
+			if other and Board:IsValid(other:GetSpace()) and other:GetSpace().x > space.x then
+				return false
+			end
+		end
+	end
+	return true
 end
 
 -- Expand every existing zone tile one step forward (southeast / DIR_RIGHT).
@@ -54,10 +73,37 @@ function customSkill.onDeploymentPointsRecalculated(defaultZone, currentZone, pa
 	customSkill:_expandDeploymentZone(defaultZone, currentZone, pawn)
 end
 
+function customSkill.onPawnLanded(pawnId)
+	if not Board or pawnId == nil then
+		return
+	end
+
+	local pawn = Board:GetPawn(pawnId)
+	if not pawn then
+		return
+	end
+
+	local pilot = pawn:GetPilot()
+	if not (pilot and cplus_plus_ex:isSkillOnPilot(customSkill.id, pilot)) then
+		return
+	end
+
+	if not customSkill:_isFurthestForward(pawn) then
+		return
+	end
+
+	pawn:SetShield(true)
+	Board:AddAlert(pawn:GetSpace(), "VANGUARD")
+end
+
 function customSkill:setupEffect()
 	table.insert(
 		customSkill.events,
 		memhack.events.onDeploymentPointsRecalculated:subscribe(customSkill.onDeploymentPointsRecalculated)
+	)
+	table.insert(
+		customSkill.events,
+		modApi.events.onPawnLanded:subscribe(customSkill.onPawnLanded)
 	)
 end
 
