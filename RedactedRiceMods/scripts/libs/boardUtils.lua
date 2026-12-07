@@ -835,6 +835,11 @@ if isNewestVersion then
 		if pathing and Board:IsBlocked(point, pathing) then
 			return false
 		end
+		-- Ensure we don't choose a pylon space
+		local pylons = Board.GetZone and Board:GetZone("pylons") or nil
+		if pylons and list_contains(extract_table(pylons), point) then
+			return false
+		end
 		-- Some of these may be redundant
 		if not Board:IsSafe(point) then
 			return false
