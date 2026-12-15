@@ -1117,7 +1117,7 @@ end
 function skill_choice_ui:load()
 	self:registerPauseAnimation()
 
-	memhack:addPilotChangedHook(function(pilot, changes)
+	memhack.hooks:addPilotChangedHook(function(pilot, changes)
 		self:onPilotLevelChanged(pilot, changes)
 	end, -100)
 
