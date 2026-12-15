@@ -8,7 +8,7 @@ local mod = {
 	dependencies = {
 		modApiExt = "1.24",
 		redactedrice_mech_forge = "1.0.0",
-		redactedrice_memhack = "1.5.0",
+		redactedrice_memhack = "2.0.0",
 	},
 	libs = {}
 }

@@ -12,7 +12,7 @@ local mod = {
 		modApiExt = "1.24",
 		memedit = "1.2.1",
 		easyEdit = "2.0.8",
-		redactedrice_memhack = "1.5.0",
+		redactedrice_memhack = "2.0.0",
 		redactedrice_mech_forge = "1.0.0",
 	},
 }

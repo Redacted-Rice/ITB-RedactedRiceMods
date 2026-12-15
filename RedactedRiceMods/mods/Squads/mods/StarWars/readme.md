@@ -42,7 +42,7 @@ compatible with:
 * ItB AE        1.2.93
 * ModLoader     2.9.7
 * ModLoaderExt  1.24
-* memhack	    1.5.0
+* memhack	    2.0.0
 * MechFORGE     1.0.0
 
 ### Notes
