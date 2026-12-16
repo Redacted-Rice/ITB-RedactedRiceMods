@@ -13,6 +13,10 @@ local mod = {
 }
 
 function mod:init()
+	require(self.scriptPath .. "images")
+	require(self.scriptPath .. "weapons/chrono_beacons")
+
+	modApi:addWeaponDrop("MemhackWeapons_ChronoBeacons")
 end
 
 function mod:load(options, version)
