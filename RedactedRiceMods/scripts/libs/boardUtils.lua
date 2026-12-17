@@ -7,7 +7,7 @@ Author: Das Keifer of Redacted Rice
 Discord Server: https://discord.gg/CNjTVrpN4v
 ]]
 
-local VERSION = "1.8.2"
+local VERSION = "1.8.4"
 
 -- Version check
 local isNewestVersion = false
@@ -716,6 +716,70 @@ if isNewestVersion then
 			end
 		end
 		return adjacent
+	end
+
+	function BoardUtils.weaponIdStartsWith(weaponId, prefix)
+		if type(weaponId) == "table" then
+			weaponId = weaponId.__Id
+		end
+		return weaponId ~= nil and string.sub(weaponId, 1, string.len(prefix)) == prefix
+	end
+
+	function BoardUtils.findWeaponIndex(pawn, baseWeaponId)
+		if not pawn or not baseWeaponId then
+			return nil
+		end
+		for i = pawn:GetWeaponCount(), 1, -1 do
+			local weaponType = pawn:GetWeaponBaseType(i)
+			if BoardUtils.weaponIdStartsWith(weaponType, baseWeaponId) then
+				return i
+			end
+		end
+		return nil
+	end
+
+	function BoardUtils.removeWeaponFromPawn(pawnId, baseWeaponId)
+		local pawn =  Game:GetPawn(pawnId) or Board:GetPawn(pawnId)
+		if not pawn then
+			LOGF("[BoardUtils] removeWeaponFromPawn: could not find pawn %s", tostring(pawnId))
+			return
+		end
+		local index = BoardUtils.findWeaponIndex(pawn, baseWeaponId)
+		if index then
+			pawn:RemoveWeapon(index)
+		else
+			LOGF("[BoardUtils] removeWeaponFromPawn: %s not equipped on pawn %s", tostring(baseWeaponId), tostring(pawnId))
+		end
+	end
+
+	if memhack then
+		function BoardUtils.reactivatePawnFreeAction(pawnId)
+			local pawn = Game:GetPawn(pawnId) or Board:GetPawn(pawnId)
+			if not pawn then
+				LOGF("[BoardUtils] reactivatePawnFreeAction: could not find pawn %s", tostring(pawnId))
+				return
+			end
+			if pawn:IsDead() then
+				LOGF("[BoardUtils] reactivatePawnFreeAction: pawn %s is dead", tostring(pawnId))
+				return
+			end
+			pawn:SetActive(true)
+			Game:SetSelectedPawn(pawn)
+		end
+	end
+
+	function BoardUtils.aliveBuildingPointList()
+		local ret = PointList()
+		local boardSize = Board:GetSize()
+		for x = 0, boardSize.x - 1 do
+			for y = 0, boardSize.y - 1 do
+				local tile = Point(x, y)
+				if Board:IsBuilding(tile) and Board:GetHealth(tile) > 0 then
+					ret:push_back(tile)
+				end
+			end
+		end
+		return ret
 	end
 
 	-- Last Acted Pawn Tracking

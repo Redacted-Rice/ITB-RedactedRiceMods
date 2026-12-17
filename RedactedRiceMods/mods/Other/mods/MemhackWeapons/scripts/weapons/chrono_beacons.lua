@@ -1,133 +1,3 @@
-local libs = mod_loader.mods.redactedrice_libs.libs
-local passiveEffect = libs.passiveEffect
-local pawnTypeUtils = libs.pawnTypeUtils
-
-local CHRONO_DEBRIS_IMAGE = mod_loader.mods[modApi.currentMod].resourcePath .. "img/effects/chrono_debris.png"
-local OVERCHARGED_DAMAGE = 2
--- Experimentally seems the right delay
-local CHRONO_DEBRIS_SPEED = 13 -- tiles per second
-local CHRONO_DEBRIS_OFFSET_X = -14
-local CHRONO_DEBRIS_OFFSET_Y = 5
-local CHRONO_DEBRIS_NUM_FRAMES = 7
-local CHRONO_DEBRIS_FRAME_DELAY = 0.09
-local CHRONO_DEBRIS_DELAY_BEFORE = 0.5
-local CHRONO_DEBRIS_DELAY_AFTER = 0.5
-local CHRONO_DEBRIS_DELAY_FOR_SOUND = 0.2
-
-local chronoDebrisFlight = nil
-local chronoDebrisSurface = nil
-local chronoDebrisScaledSurface = nil
-local chronoDebrisScaledFor = nil
-local chronoDebrisClipRect = sdl.rect(0, 0, 0, 0)
-
--- This is all a bit janky but its working so I don't want to
--- mess with it too much
-local function boardTileToScreen(tileX, tileY)
-	local scale = GetBoardScale()
-	local uiScale = GetUiScale()
-	local tile00, _, _, tw, th = getScreenRefs(scale)
-	local tileW = tw * uiScale
-	local tileH = th * uiScale
-
-	return {
-		x = tile00.x + tileW * (tileX - tileY) * scale,
-		y = tile00.y + tileH * (tileX + tileY) * scale,
-	}
-end
-
-local function getChronoDebrisOffscreenStart(target)
-	local tileX = target.x
-	local tileY = target.y
-
-	while tileX > -4 and tileY > -4 do
-		tileX = tileX - 7
-		tileY = tileY + 1
-	end
-
-	return tileX, tileY
-end
-
-local function getChronoDebrisScaledSurface(drawScale)
-	if not chronoDebrisSurface then
-		chronoDebrisSurface = sdlext.surface(CHRONO_DEBRIS_IMAGE)
-	end
-	if chronoDebrisScaledFor ~= drawScale then
-		chronoDebrisScaledFor = drawScale
-		chronoDebrisScaledSurface = sdl.scaled(drawScale, chronoDebrisSurface)
-	end
-	return chronoDebrisScaledSurface
-end
-
-local function getChronoDebrisFallDistance(target)
-	local fromX, fromY = getChronoDebrisOffscreenStart(target)
-	local dx = target.x - fromX
-	local dy = target.y - fromY
-	return fromX, fromY, math.sqrt(dx * dx + dy * dy)
-end
-
-local function getChronoDebrisFallTime(distance)
-	if distance <= 0 then
-		return 0
-	end
-	return distance / CHRONO_DEBRIS_SPEED
-end
-
-local function getChronoDebrisTiming(target)
-	local fromX, fromY, distance = getChronoDebrisFallDistance(target)
-	local fallTime = getChronoDebrisFallTime(distance)
-	local trailingFrameTime = (CHRONO_DEBRIS_NUM_FRAMES - 1) * CHRONO_DEBRIS_FRAME_DELAY
-	local firstFrameDuration = fallTime - trailingFrameTime
-
-	if firstFrameDuration < 0 then
-		firstFrameDuration = 0
-	end
-
-	return {
-		fromX = fromX,
-		fromY = fromY,
-		distance = distance,
-		fallTime = fallTime,
-		firstFrameDuration = firstFrameDuration,
-		totalDuration = CHRONO_DEBRIS_DELAY_BEFORE + fallTime,
-		delayBefore = CHRONO_DEBRIS_DELAY_BEFORE,
-	}
-end
-
-local function getChronoDebrisFrameIndex(flight, elapsed)
-	if elapsed < flight.firstFrameDuration then
-		return 0
-	end
-
-	local animElapsed = elapsed - flight.firstFrameDuration
-	return math.min(
-		CHRONO_DEBRIS_NUM_FRAMES - 1,
-		1 + math.floor(animElapsed / CHRONO_DEBRIS_FRAME_DELAY)
-	)
-end
-
-local function blitChronoDebrisFrame(screen, drawScale, frameIndex, screenPos)
-	local surface = getChronoDebrisScaledSurface(drawScale)
-	local frameW = math.floor(surface:w() / CHRONO_DEBRIS_NUM_FRAMES)
-	local frameH = surface:h()
-	local x = math.floor(screenPos.x + CHRONO_DEBRIS_OFFSET_X * drawScale)
-	local y = math.floor(screenPos.y + CHRONO_DEBRIS_OFFSET_Y * drawScale)
-
-	chronoDebrisClipRect.x = x
-	chronoDebrisClipRect.y = y
-	chronoDebrisClipRect.w = frameW
-	chronoDebrisClipRect.h = frameH
-
-	local currentClipRect = screen:getClipRect()
-	if currentClipRect then
-		chronoDebrisClipRect = chronoDebrisClipRect:getIntersect(currentClipRect)
-	end
-
-	screen:clip(chronoDebrisClipRect)
-	screen:blit(surface, nil, x - frameIndex * frameW, y)
-	screen:unclip()
-end
-
-
 MemhackWeapons_ChronoBeacons = PassiveSkill:new{
 	Name = "Chrono Beacons",
 	Description = "Time Pods target the strongest Vek on the board.",
@@ -143,13 +13,144 @@ MemhackWeapons_ChronoBeacons = PassiveSkill:new{
 		Target = Point(2, 3),
 	},
 	TargetId = nil,
+
+	DebrisImage = mod_loader.mods[modApi.currentMod].resourcePath .. "img/effects/chrono_debris.png",
+	OverchargedDamage = 2,
+
+	-- Experimentally seems the right delay
+	DebrisSpeed = 13, -- tiles per second
+	DebrisOffsetX = -14,
+	DebrisOffsetY = 5,
+	DebrisNumFrames = 7,
+	DebrisFrameDelay = 0.09,
+	DebrisDelayBefore = 0.5,
+	DebrisDelayAfter = 0.5,
+	DebrisDelayForSound = 0.2,
+
+	_debrisFlight = nil,
+	_debrisSurface = nil,
+	_debrisScaledSurface = nil,
+	_debrisScaledFor = nil,
+	_debrisClipRect = sdl.rect(0, 0, 0, 0),
 }
 
 Weapon_Texts.MemhackWeapons_ChronoBeacons_Upgrade1 = "Overcharged"
 
-function MemhackWeapons_ChronoBeacons.queueChronoDebrisFlight(target)
-	local timing = getChronoDebrisTiming(target)
-	chronoDebrisFlight = {
+MemhackWeapons_ChronoBeacons_A = MemhackWeapons_ChronoBeacons:new{
+	UpgradeDescription = "After deployment, a chrono debris fragment strikes the weakest Vek for 2 damage.",
+	Overcharged = true,
+}
+
+-- This is all a bit janky but its working so I don't want to
+-- mess with it too much
+function MemhackWeapons_ChronoBeacons:boardTileToScreen(tileX, tileY)
+	local scale = GetBoardScale()
+	local uiScale = GetUiScale()
+	local tile00, _, _, tw, th = getScreenRefs(scale)
+	local tileW = tw * uiScale
+	local tileH = th * uiScale
+
+	return {
+		x = tile00.x + tileW * (tileX - tileY) * scale,
+		y = tile00.y + tileH * (tileX + tileY) * scale,
+	}
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisOffscreenStart(target)
+	local tileX = target.x
+	local tileY = target.y
+
+	while tileX > -4 and tileY > -4 do
+		tileX = tileX - 7
+		tileY = tileY + 1
+	end
+
+	return tileX, tileY
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisScaledSurface(drawScale)
+	if not self._debrisSurface then
+		self._debrisSurface = sdlext.surface(self.DebrisImage)
+	end
+	if self._debrisScaledFor ~= drawScale then
+		self._debrisScaledFor = drawScale
+		self._debrisScaledSurface = sdl.scaled(drawScale, self._debrisSurface)
+	end
+	return self._debrisScaledSurface
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisFallDistance(target)
+	local fromX, fromY = self:getChronoDebrisOffscreenStart(target)
+	local dx = target.x - fromX
+	local dy = target.y - fromY
+	return fromX, fromY, math.sqrt(dx * dx + dy * dy)
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisFallTime(distance)
+	if distance <= 0 then
+		return 0
+	end
+	return distance / self.DebrisSpeed
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisTiming(target)
+	local fromX, fromY, distance = self:getChronoDebrisFallDistance(target)
+	local fallTime = self:getChronoDebrisFallTime(distance)
+	local trailingFrameTime = (self.DebrisNumFrames - 1) * self.DebrisFrameDelay
+	local firstFrameDuration = fallTime - trailingFrameTime
+
+	if firstFrameDuration < 0 then
+		firstFrameDuration = 0
+	end
+
+	return {
+		fromX = fromX,
+		fromY = fromY,
+		distance = distance,
+		fallTime = fallTime,
+		firstFrameDuration = firstFrameDuration,
+		totalDuration = self.DebrisDelayBefore + fallTime,
+		delayBefore = self.DebrisDelayBefore,
+	}
+end
+
+function MemhackWeapons_ChronoBeacons:getChronoDebrisFrameIndex(flight, elapsed)
+	if elapsed < flight.firstFrameDuration then
+		return 0
+	end
+
+	local animElapsed = elapsed - flight.firstFrameDuration
+	return math.min(
+		self.DebrisNumFrames - 1,
+		1 + math.floor(animElapsed / self.DebrisFrameDelay)
+	)
+end
+
+function MemhackWeapons_ChronoBeacons:blitChronoDebrisFrame(screen, drawScale, frameIndex, screenPos)
+	local surface = self:getChronoDebrisScaledSurface(drawScale)
+	local frameW = math.floor(surface:w() / self.DebrisNumFrames)
+	local frameH = surface:h()
+	local x = math.floor(screenPos.x + self.DebrisOffsetX * drawScale)
+	local y = math.floor(screenPos.y + self.DebrisOffsetY * drawScale)
+
+	self._debrisClipRect.x = x
+	self._debrisClipRect.y = y
+	self._debrisClipRect.w = frameW
+	self._debrisClipRect.h = frameH
+
+	local currentClipRect = screen:getClipRect()
+	if currentClipRect then
+		self._debrisClipRect = self._debrisClipRect:getIntersect(currentClipRect)
+	end
+
+	screen:clip(self._debrisClipRect)
+	screen:blit(surface, nil, x - frameIndex * frameW, y)
+	screen:unclip()
+end
+
+function MemhackWeapons_ChronoBeacons:queueChronoDebrisFlight(target)
+	local timing = self:getChronoDebrisTiming(target)
+	self._debrisFlight = {
 		fromX = timing.fromX,
 		fromY = timing.fromY,
 		toX = target.x,
@@ -168,23 +169,23 @@ function MemhackWeapons_ChronoBeacons:buildChronoDebrisEffect(target)
 		return effect
 	end
 
-	local timing = getChronoDebrisTiming(target)
+	local timing = self:getChronoDebrisTiming(target)
 
 	effect:AddScript([[local p = ]] .. target:GetString() .. [[
 			Board:AddAlert(p, "DEBRIS INCOMING")
 			Board:Ping(p, GL_Color(255, 50, 50))]])
 	effect:AddDelay(timing.delayBefore)
 	effect:AddSound("/props/pod_incoming")
-	effect:AddDelay(CHRONO_DEBRIS_DELAY_FOR_SOUND)
-	effect:AddScript("MemhackWeapons_ChronoBeacons.queueChronoDebrisFlight(" .. target:GetString() .. ")")
+	effect:AddDelay(self.DebrisDelayForSound)
+	effect:AddScript("MemhackWeapons_ChronoBeacons:queueChronoDebrisFlight(" .. target:GetString() .. ")")
 	effect:AddDelay(timing.fallTime)
 
-	local damage = SpaceDamage(target, OVERCHARGED_DAMAGE)
+	local damage = SpaceDamage(target, self.OverchargedDamage)
 	damage.sSound = "/impact/dynamic/rock"
 	effect:AddDamage(damage)
 
-	if CHRONO_DEBRIS_DELAY_AFTER > 0 then
-		effect:AddDelay(CHRONO_DEBRIS_DELAY_AFTER)
+	if self.DebrisDelayAfter > 0 then
+		effect:AddDelay(self.DebrisDelayAfter)
 	end
 
 	return effect
@@ -205,26 +206,26 @@ function MemhackWeapons_ChronoBeacons:GetSkillEffect(p1, p2)
 end
 
 function MemhackWeapons_ChronoBeacons:getVekPriorityTier(pawn)
-	if pawnTypeUtils.isBoss(pawn) then
+	if PawnTypeUtils.isBoss(pawn) then
 		return 4
 	end
 	-- psion
-	if pawnTypeUtils.isSpawnCategory(pawn, "Leader") then
+	if PawnTypeUtils.isSpawnCategory(pawn, "Leader") then
 		return 3
 	end
 	if _G[pawn:GetType()].Tier == TIER_ALPHA then
 		return 2
 	end
-	if pawnTypeUtils.isSpawnCategory(pawn, "Unique") then
+	if PawnTypeUtils.isSpawnCategory(pawn, "Unique") then
 		return 1
 	end
-	if pawnTypeUtils.isSpawnCategory(pawn, "Core") then
+	if PawnTypeUtils.isSpawnCategory(pawn, "Core") then
 		return 0
 	end
 	return -1
 end
 
-local function isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
+function MemhackWeapons_ChronoBeacons:isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
 	if health ~= bestHealth then
 		return health > bestHealth
 	end
@@ -234,8 +235,8 @@ local function isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, b
 	return pawnId > bestId
 end
 
-local function isWeakerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
-	return not isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
+function MemhackWeapons_ChronoBeacons:isWeakerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
+	return not self:isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
 end
 
 function MemhackWeapons_ChronoBeacons:findVekSpace(isPreferred)
@@ -247,7 +248,7 @@ function MemhackWeapons_ChronoBeacons:findVekSpace(isPreferred)
 	for _, pawnId in ipairs(extract_table(Board:GetPawns(TEAM_ANY))) do
 		local pawn = Board:GetPawn(pawnId)
 		if pawn and pawn:IsEnemy() and pawn:GetHealth() > 0 and
-				not pawnTypeUtils.isSpawnCategory(pawn, "Bots")then
+				not PawnTypeUtils.isSpawnCategory(pawn, "Bots")then
 			local tier = self:getVekPriorityTier(pawn)
 			local health = pawn:GetMaxHealth()
 			if not bestSpace or isPreferred(tier, health, pawnId, bestTier, bestHealth, bestId) then
@@ -262,7 +263,9 @@ function MemhackWeapons_ChronoBeacons:findVekSpace(isPreferred)
 end
 
 function MemhackWeapons_ChronoBeacons:fireOverchargedStrike()
-	local target = self:findVekSpace(isWeakerVekTarget)
+	local target = self:findVekSpace(function(tier, health, pawnId, bestTier, bestHealth, bestId)
+		return self:isWeakerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
+	end)
 	if not target or not Board:IsValid(target) then
 		return
 	end
@@ -278,7 +281,9 @@ function MemhackWeapons_ChronoBeacons:GetPassiveSkillEffect_OnDeploymentPhaseEnd
 		self:fireOverchargedStrike()
 	end
 
-	local target, id = self:findVekSpace(isStrongerVekTarget)
+	local target, id = self:findVekSpace(function(tier, health, pawnId, bestTier, bestHealth, bestId)
+		return self:isStrongerVekTarget(tier, health, pawnId, bestTier, bestHealth, bestId)
+	end)
 	if not target or not Board:IsValid(target) then
 		return
 	end
@@ -296,15 +301,15 @@ function MemhackWeapons_ChronoBeacons:GetPassiveSkillEffect_OnPodLanded()
 end
 
 function MemhackWeapons_ChronoBeacons:GetPassiveSkillEffect_OnFrameDrawStart(screen)
-	if not Board or not chronoDebrisFlight then
+	if not Board or not self._debrisFlight then
 		return
 	end
 
-	local flight = chronoDebrisFlight
+	local flight = self._debrisFlight
 	local elapsed = os.clock() - flight.startTime
 
 	if elapsed >= flight.fallTime then
-		chronoDebrisFlight = nil
+		self._debrisFlight = nil
 		return
 	end
 
@@ -317,30 +322,21 @@ function MemhackWeapons_ChronoBeacons:GetPassiveSkillEffect_OnFrameDrawStart(scr
 	local tileX = flight.fromX + (flight.toX - flight.fromX) * flyProgress
 	local tileY = flight.fromY + (flight.toY - flight.fromY) * flyProgress
 	local drawScale = GetBoardScale() * GetUiScale()
-	local screenPos = boardTileToScreen(tileX, tileY)
-	local frameIndex = getChronoDebrisFrameIndex(flight, elapsed)
+	local screenPos = self:boardTileToScreen(tileX, tileY)
+	local frameIndex = self:getChronoDebrisFrameIndex(flight, elapsed)
 
-	blitChronoDebrisFrame(screen, drawScale, frameIndex, screenPos)
+	self:blitChronoDebrisFrame(screen, drawScale, frameIndex, screenPos)
 end
 
 function MemhackWeapons_ChronoBeacons:GetPassiveSkillEffect_OnGameExited()
-	chronoDebrisFlight = nil
+	self._debrisFlight = nil
 end
 
-local function initChronoBeacons()
-	MemhackWeapons_ChronoBeacons_A = MemhackWeapons_ChronoBeacons:new{
-		UpgradeDescription = "After deployment, a chrono debris fragment strikes the weakest Vek for 2 damage.",
-		Overcharged = true,
-	}
-
-	passiveEffect:addPassiveEffect("MemhackWeapons_ChronoBeacons", {
-		"onDeploymentPhaseEnd",
-		"onFrameDrawStart",
-		"onGameExited",
-		"onPodLanded",
-	})
-end
-
-initChronoBeacons()
+PassiveEffect:addPassiveEffect("MemhackWeapons_ChronoBeacons", {
+	"onDeploymentPhaseEnd",
+	"onFrameDrawStart",
+	"onGameExited",
+	"onPodLanded",
+})
 
 return MemhackWeapons_ChronoBeacons

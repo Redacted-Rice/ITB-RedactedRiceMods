@@ -187,13 +187,8 @@ function StarWars_DeathStarMech.rechargeSuperlaserScript(pawnId, weaponIdx, char
 			if pawn then
 				local wIdx = %d
 				pawn:SetWeaponLimitedRemaining(wIdx, pawn:GetWeaponLimitedRemaining(wIdx) + %d)
-				for i = 0, 7 do
-					for j = 0, 7  do
-						local point = Point(i,j)
-						if Board:IsBuilding(point) and Board:GetHealth(point) > 0 then
-							Board:Ping(point, GL_Color(100, 100, 255))
-						end
-					end
+				for _, point in ipairs(extract_table(BoardUtils.aliveBuildingPointList())) do
+					Board:Ping(point, GL_Color(100, 100, 255))
 				end
 			end
 	]], pawnId, weaponIdx, chargeAmount)

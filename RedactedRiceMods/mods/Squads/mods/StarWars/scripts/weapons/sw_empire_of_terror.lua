@@ -146,14 +146,9 @@ function StarWars_EmpireOfTerror:GetSkillEffect(p1, p2)
 end
 
 local function fxOnAllAliveBuildings(particle, selfColorVarName)
-	for i = 0, 7 do
-		for j = 0, 7  do
-			local point = Point(i,j)
-			if Board:IsBuilding(point) and Board:GetHealth(point) > 0 then
-				--Board:AddBurst(point, particle, DIR_NONE)
-				Board:Ping(point, StarWars_EmpireOfTerror[selfColorVarName])
-			end
-		end
+	for _, point in ipairs(extract_table(BoardUtils.aliveBuildingPointList())) do
+		--Board:AddBurst(point, particle, DIR_NONE)
+		Board:Ping(point, StarWars_EmpireOfTerror[selfColorVarName])
 	end
 end
 

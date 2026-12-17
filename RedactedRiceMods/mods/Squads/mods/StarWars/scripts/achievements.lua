@@ -85,15 +85,8 @@ local function resetWeaponActiveFlags()
 	StarWarsAchievements.dualCannonsWillHit = false
 end
 
-local function weaponIdStartsWith(weaponId, prefix)
-	if type(weaponId) == "table" then
-		weaponId = weaponId.__Id
-	end
-	return weaponId ~= nil and string.sub(weaponId, 1, string.len(prefix)) == prefix
-end
-
 local function patheticSkillIsPrimingLaser(weaponId, pawn)
-	if not weaponIdStartsWith(weaponId, "Skill_Repair") then
+	if not BoardUtils.weaponIdStartsWith(weaponId, "Skill_Repair") then
 		return false
 	end
 
@@ -101,7 +94,7 @@ local function patheticSkillIsPrimingLaser(weaponId, pawn)
 	if repairSkill then
 		weaponId = repairSkill.weapon or repairSkill.Weapon
 	end
-	return weaponIdStartsWith(weaponId, StarWarsAchievements.primingLaserWeaponPrefix)
+	return BoardUtils.weaponIdStartsWith(weaponId, StarWarsAchievements.primingLaserWeaponPrefix)
 end
 
 local function isInMission()
@@ -288,7 +281,7 @@ function StarWarsAchievements.onSkillStartHook(mission, pawn, weaponId, p1, p2)
 
 	if isRightRebelSquadInMission() and not achievements.almostmany:isComplete() then
 		StarWarsAchievements.protonTorpedoActive =
-				weaponIdStartsWith(weaponId, StarWarsAchievements.protonTordepoName)
+				BoardUtils.weaponIdStartsWith(weaponId, StarWarsAchievements.protonTordepoName)
 		if StarWarsAchievements.protonTorpedoActive then
 			StarWarsAchievements.protonTorpedoKills = 0
 		end
@@ -302,7 +295,7 @@ end
 function StarWarsAchievements.onFinalEffectBuildHook(mission, pawn, weaponId, p1, p2, p3, skillEffect)
 	StarWarsAchievements.dualCannonsWillHit = false
 	if isRightEmpireSquadInMission() and not achievements.justlikemovies:isComplete() then
-		if not weaponIdStartsWith(weaponId, StarWarsAchievements.dualCannonsWeaponPrefix) then
+		if not BoardUtils.weaponIdStartsWith(weaponId, StarWarsAchievements.dualCannonsWeaponPrefix) then
 			return
 		end
 
@@ -317,7 +310,7 @@ end
 
 function StarWarsAchievements.onFinalEffectEndHook(mission, pawn, weaponId, p1, p2, p3)
 	if isRightEmpireSquadInMission() and not achievements.justlikemovies:isComplete() then
-		if not weaponIdStartsWith(weaponId, StarWarsAchievements.dualCannonsWeaponPrefix) then
+		if not BoardUtils.weaponIdStartsWith(weaponId, StarWarsAchievements.dualCannonsWeaponPrefix) then
 			return
 		end
 		if not StarWarsAchievements.dualCannonsWillHit then
@@ -338,7 +331,7 @@ function StarWarsAchievements.onPawnKilledHook(mission, pawn)
 	end
 
 	if not achievements.realoriginal:isComplete() then
-		if pawn:IsEnemy() and mod_loader.mods.redactedrice_libs.libs.pawnTypeUtils.isBoss(pawn) and
+		if pawn:IsEnemy() and pawnTypeUtils.isBoss(pawn) and
 				StarWars_TowCable:isTowCabled(pawn:GetId()) then
 			achievements.realoriginal:trigger()
 		end
