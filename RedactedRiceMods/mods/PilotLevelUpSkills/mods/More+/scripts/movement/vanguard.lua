@@ -39,38 +39,16 @@ function customSkill:_isFurthestForward(pawn)
 	return true
 end
 
-function customSkill:_getYBoundaries()
-	local minY, maxY = 1, 6
-	local deployZone = Game:GetDeploymentZone()
-	if deployZone and #deployZone >= 1 then
-		minY = deployZone[1].y
-		maxY = deployZone[1].y
-		for _, point in ipairs(deployZone) do
-			if point.y < minY then
-				minY = point.y
-			end
-			if point.y > maxY then
-				maxY = point.y
-			end
-		end
-	end
-	return minY, maxY
-end
-
--- Adds one full column based on the deploy points y boundaries
-function customSkill:_expandDeploymentZone(currentZone, pawn)
-	local minY, maxY = self:_getYBoundaries()
-	local newRowX = currentZone[1].x
+-- Expand every existing zone tile one step forward (southeast / DIR_RIGHT).
+-- Mutates currentZone in place; only keeps tiles safe for the selected pawn.
+function customSkill:_expandDeploymentZone(defaultZone, currentZone, pawn)
 	local seen = {}
 	for _, point in ipairs(currentZone) do
-		if point.x > newRowX then
-			newRowX = point.x
-		end
 		seen[more_plus.libs.boardUtils.getSpaceHash(point)] = true
 	end
-	newRowX = newRowX + 1
-	for y = minY, maxY do
-		local neighbor = Point(newRowX, y)
+
+	for _, point in ipairs(defaultZone) do
+		local neighbor = point + DIR_VECTORS[DIR_RIGHT]
 		if Board:IsSafeForDeployment(pawn, neighbor) then
 			self:_addPointIfNew(currentZone, seen, neighbor)
 		end
@@ -92,7 +70,7 @@ function customSkill.onDeploymentPointsRecalculated(defaultZone, currentZone, pa
 		return
 	end
 
-	customSkill:_expandDeploymentZone(currentZone, pawn)
+	customSkill:_expandDeploymentZone(defaultZone, currentZone, pawn)
 end
 
 function customSkill.onPawnLanded(pawnId)
