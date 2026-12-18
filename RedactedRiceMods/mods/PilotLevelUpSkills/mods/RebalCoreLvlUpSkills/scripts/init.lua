@@ -6,8 +6,8 @@ local mod = {
 	modApiVersion = "2.9.6",
 	gameVersion = "1.2.93",
 	dependencies = {
-        redactedrice_cplus_plus = "2.1.0",
-        redactedrice_memhack = "2.0.0",
+        redactedrice_cplus_plus = "2.0.0",
+        redactedrice_memhack = "1.4.1",
     }
 }
 

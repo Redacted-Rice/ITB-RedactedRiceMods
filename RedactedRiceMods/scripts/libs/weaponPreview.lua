@@ -934,7 +934,7 @@ end
 
 local function getTargetArea(self, p1, ...)
 	local skillId = getTargetAreaCallers[#getTargetAreaCallers]
-	local pawn = ( Pawn and Pawn.GetOrigin and Pawn:GetOrigin() == p1 and Pawn ) or Board:GetPawn(p1)
+	local pawn = p1 and Board:GetPawn(p1) or Pawn
 	local result = nil
 
 	if pawn and previewState == STATE_NONE and not Board:IsTipImage() and not isScoring then
@@ -975,7 +975,7 @@ end
 
 local function getSecondTargetArea(self, p1, p2, ...)
 	local skillId = getSecondTargetAreaCallers[#getSecondTargetAreaCallers]
-	local pawn = ( Pawn and Pawn.GetOrigin and Pawn:GetOrigin() == p1 and Pawn ) or Board:GetPawn(p1)
+	local pawn = p1 and Board:GetPawn(p1) or Pawn
 	local result = nil
 
 	if pawn and previewState == STATE_NONE and not Board:IsTipImage() and not isScoring then
@@ -1015,7 +1015,7 @@ end
 
 local function getSkillEffect(self, p1, p2, ...)
 	local skillId = getSkillEffectCallers[#getSkillEffectCallers]
-	local pawn = ( Pawn and Pawn.GetOrigin and Pawn:GetOrigin() == p1 and Pawn ) or Board:GetPawn(p1)
+	local pawn = p1 and Board:GetPawn(p1) or Pawn
 	local result = nil
 
 	if pawn and previewState == STATE_NONE and not Board:IsTipImage() and not isScoring then
@@ -1073,7 +1073,7 @@ end
 
 local function getFinalEffect(self, p1, p2, p3, ...)
 	local skillId = getFinalEffectCallers[#getFinalEffectCallers]
-	local pawn = ( Pawn and Pawn.GetOrigin and Pawn:GetOrigin() == p1 and Pawn ) or Board:GetPawn(p1)
+	local pawn = p1 and Board:GetPawn(p1) or Pawn
 	local result = nil
 
 	if pawn and previewState == STATE_NONE and not Board:IsTipImage() and not isScoring then
