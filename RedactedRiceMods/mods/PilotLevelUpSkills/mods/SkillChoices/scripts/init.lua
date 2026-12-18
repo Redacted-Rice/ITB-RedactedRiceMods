@@ -7,8 +7,8 @@ local mod = {
 	gameVersion = "1.2.93",
 	description = "Choose pilot level up skills from a configurable sized list of options when a pilot levels up.",
 	dependencies = {
-		redactedrice_memhack = "2.0.0",
-		redactedrice_cplus_plus = "2.1.0",
+		redactedrice_memhack = "1.4.1",
+		redactedrice_cplus_plus = "2.0.0",
 	},
 }
 
