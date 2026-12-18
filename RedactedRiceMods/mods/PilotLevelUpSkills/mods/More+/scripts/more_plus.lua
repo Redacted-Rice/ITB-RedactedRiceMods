@@ -2,6 +2,7 @@ more_plus = more_plus or {}
 
 more_plus.skillsByCategory = {}
 more_plus.libs = {}
+more_plus.baseClasses = {}
 more_plus.config_options = {
 	alwaysShowQueuedPreviewIcons = true,
 }
@@ -71,8 +72,8 @@ function more_plus:scanAndReadSkillFiles()
         for _, subDir in ipairs(dir:directories()) do
 			local category = subDir:name()
 
-			-- Skip libs folder - it contains libraries, not skills
-			if category ~= "libs" then
+			-- Skip libs/utils - support code, not skill categories
+			if category ~= "libs" and category ~= "utils" then
 				local subDirPath = subDir:relative_path()
 				logger.logDebug(SUBMODULE, "Checking sub dir %s", subDirPath)
 
@@ -95,7 +96,7 @@ function more_plus:scanAndReadSkillFiles()
 				self.skillsByCategory[category] = skillObjs
 				numCats = numCats + 1
 			else
-				logger.logDebug(SUBMODULE, "Skipping libs folder")
+				logger.logDebug(SUBMODULE, "Skipping %s folder", category)
 			end
         end
     end
@@ -155,6 +156,8 @@ function more_plus:init()
 	logger.logDebug(SUBMODULE, "Loading libraries...")
 	require(path .. "libs/customAnim")
 	require(path .. "libs/status")
+	more_plus.baseClasses.SkillGrowth = require(path .. "utils/skill_growth")
+	more_plus.baseClasses.SkillGrowth:_baseInit()
 
 	logger.logDebug(SUBMODULE, "Finding all skills...")
 	more_plus:scanAndReadSkillFiles(basePath)
