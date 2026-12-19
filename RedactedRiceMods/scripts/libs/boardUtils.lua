@@ -768,13 +768,15 @@ if isNewestVersion then
 		end
 	end
 
-	function BoardUtils.aliveBuildingPointList()
+	function BoardUtils.aliveBuildingPointList(includeUnpowered)
+		includeUnpowered = includeUnpowered or false
 		local ret = PointList()
 		local boardSize = Board:GetSize()
 		for x = 0, boardSize.x - 1 do
 			for y = 0, boardSize.y - 1 do
 				local tile = Point(x, y)
-				if Board:IsBuilding(tile) and Board:GetHealth(tile) > 0 then
+				if Board:IsBuilding(tile) and Board:GetHealth(tile) > 0 and
+						(includeUnpowered or Board:IsPowered(tile)) then
 					ret:push_back(tile)
 				end
 			end
