@@ -32,6 +32,7 @@ MemhackWeapons_TemporalStabilizers_AB = MemhackWeapons_TemporalStabilizers:new{
 }
 
 function MemhackWeapons_TemporalStabilizers:GetSkillEffect(p1, p2)
+	Board:AddAlert(p1, "+1 Reset Turn")
 	return SkillEffect()
 end
 

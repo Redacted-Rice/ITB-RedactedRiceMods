@@ -10,7 +10,7 @@ MemhackWeapons_EnergyHarvester = Skill:new{
 	Upgrades = 1,
 	UpgradeCost = {2},
 	BaseWeaponId = "MemhackWeapons_EnergyHarvester",
-	LaunchSound = "/weapons/titan_fist",
+	LaunchSound = "/weapons/electric_whip",
 	TipImage = {
 		Unit = Point(2, 3),
 		Enemy = Point(2, 2),
@@ -27,9 +27,19 @@ MemhackWeapons_EnergyHarvester_A = MemhackWeapons_EnergyHarvester:new{
 
 function MemhackWeapons_EnergyHarvester:GetSkillEffect(p1, p2)
 	local ret = SkillEffect()
+
+	if Board:IsPawnSpace(p2) or Board:IsBuilding(p2) then
+		ret:AddAnimation(p1, "Lightning_Hit")
+	end
+
+	local direction = GetDirection(p2 - p1)
 	local damage = SpaceDamage(p2, self.Damage)
-	damage.sAnimation = "explopunch1_" .. GetDirection(p2 - p1)
+	damage.sAnimation = "Lightning_Attack_" .. direction
 	ret:AddDamage(damage)
+
+	if Board:IsPawnSpace(p2) and not Board:IsBuilding(p2) then
+		ret:AddAnimation(p2, "Lightning_Hit")
+	end
 
 	local attacker = Board:GetPawn(p1) or Pawn
 	local target = Board:GetPawn(p2)

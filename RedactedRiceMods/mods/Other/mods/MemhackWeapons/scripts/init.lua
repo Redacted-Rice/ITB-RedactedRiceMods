@@ -30,9 +30,6 @@ function mod:init()
 end
 
 function mod:load(options, version)
-	if PassiveEffect and PassiveEffect.reloadWeaponHooks then
-		PassiveEffect:reloadWeaponHooks()
-	end
 end
 
 return mod
