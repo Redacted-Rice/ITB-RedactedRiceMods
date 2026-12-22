@@ -5,7 +5,7 @@ local customSkill = cplus_plus_ex.baseClasses.SkillEffectModifier:new{
 	constraints = {
 		groups = {PlusHelper.GROUPS.MOVE_TYPE, PlusHelper.GROUPS.ADD_DAMAGE},
 		pilotExclusions = {
-			"Pilot_Recycler", 
+			"Pilot_Recycler",
 			cplus_plus_ex.isFlyingCyborg,
 			cplus_plus_ex.isBurrowerCyborg,
 		},

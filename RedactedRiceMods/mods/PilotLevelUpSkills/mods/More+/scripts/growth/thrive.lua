@@ -31,6 +31,7 @@ function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecu
 	local delta = bonus - oldBonus
 	if securedIsland and Board and pawn and delta > 0 then
 		Board:AddAlert(pawn:GetSpace(), "+" .. delta .. " HP")
+		Board:Ping(pawn:GetSpace(), GL_Color(200, 50, 50))
 	end
 end
 

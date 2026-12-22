@@ -51,6 +51,7 @@ function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecu
 		GAME.more_plus.influencer.lastIslandSecuredCount = islandsSecured
 		if securedIsland and Board and pawn then
 			Board:AddAlert(pawn:GetSpace(), "+" .. repGain .. " Rep")
+			Board:Ping(pawn:GetSpace(), GL_Color(200, 200, 200))
 		end
 	end
 end
