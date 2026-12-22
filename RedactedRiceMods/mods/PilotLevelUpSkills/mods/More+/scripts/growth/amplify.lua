@@ -1,4 +1,4 @@
-local GRID_BASE = 3
+local GRID_BASE = 2
 local GRID_PER_ISLAND = 3
 local SkillGrowth = require(GetParentPath(GetParentPath(...)) .. "utils/skill_growth")
 

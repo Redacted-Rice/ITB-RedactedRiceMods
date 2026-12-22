@@ -2,7 +2,7 @@ local SkillGrowth = require(GetParentPath(GetParentPath(...)) .. "utils/skill_gr
 
 local customSkill = SkillGrowth:new{
 	id = "RrInfluencer",
-	icon = "img/advanced/combat/icons/icon_Pilot_Popular.png",
+	icon = "img/combat/icons/icon_mp_RrInfluencer.png",
 	name = "Influencer",
 	description = "After securing an island, gain 1 Reputation for each island already secured before it.",
 	reusability = cplus_plus_ex.REUSABLILITY.PER_PILOT,
