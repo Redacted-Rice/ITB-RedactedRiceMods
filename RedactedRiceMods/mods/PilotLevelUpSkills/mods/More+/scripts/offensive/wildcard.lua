@@ -14,8 +14,6 @@ customSkill.DEBUG = false
 local logger = memhack.logger
 local SUBMODULE = logger.register("More+", "Wildcard", customSkill.DEBUG)
 
-customSkill.buildingWeaponId = {}
-
 more_plus:addCustomTraitIcon(customSkill)
 
 function customSkill:_weaponClass(weaponId)
@@ -41,28 +39,8 @@ function customSkill:_isMismatchedClassWeapon(pawn, weaponId)
 	return weaponClass ~= mechClass
 end
 
-function customSkill:_getAttackingWeapon(pawn)
-	return customSkill.buildingWeaponId[pawn:GetId()]
-end
-
-function customSkill:_storeAttackingWeapon(pawn, weaponId)
-	customSkill.buildingWeaponId[pawn:GetId()] = weaponId
-end
-
-function customSkill:_clearAttackingWeapons()
-	customSkill.buildingWeaponId = {}
-end
-
-function customSkill:init()
-	modapiext:addSkillBuildHook(function(mission, pawn, weaponId, p1, p2, skillEffect)
-		customSkill:_storeAttackingWeapon(pawn, weaponId)
-	end)
-	modapiext:addFinalEffectBuildHook(function(mission, pawn, weaponId, p1, p2, p3, skillEffect)
-		customSkill:_clearAttackingWeapons()
-	end)
-end
-
 function customSkill:modifyKillDamage(source, attackingPawn, spaceDamage, indexes, targetPawn, currentDamage)
+	logger.logDebug(SUBMODULE, "Modifying kill damage: %s", tostring(currentDamage))
 	if source ~= customSkill.SOURCE_ATTACKER or not attackingPawn then
 		return currentDamage
 	end
@@ -70,8 +48,10 @@ function customSkill:modifyKillDamage(source, attackingPawn, spaceDamage, indexe
 		return currentDamage
 	end
 
-	local weaponId = self:_getAttackingWeapon(attackingPawn)
-	if self:_isMismatchedClassWeapon(attackingPawn, weaponId) then
+	local weaponId = attackingPawn:GetArmedWeapon()
+	logger.logDebug(SUBMODULE, "Armed weapon: %s", tostring(weaponId))
+	if weaponId and self:_isMismatchedClassWeapon(attackingPawn, weaponId) then
+		logger.logDebug(SUBMODULE, "Adding +1 wrong class damage")
 		return currentDamage + 1
 	end
 	return currentDamage
@@ -91,7 +71,7 @@ function customSkill:modifySpaceDamage(source, attackingPawn, phase, spaceDamage
 	)
 	spaceDamage.iDamage = newDamage
 	logger.logDebug(SUBMODULE, "Added +1 wrong class damage at %s (weapon %s, mech class %s)",
-			spaceDamage.loc:GetString(), tostring(self:_getAttackingWeapon(attackingPawn)),
+			spaceDamage.loc:GetString(), tostring(attackingPawn:GetArmedWeapon()),
 			tostring(attackingPawn:GetClass()))
 end
 

@@ -26,8 +26,9 @@ function customSkill:_maxLivingEnemyHealth()
 	end
 	local maxHealth = -1
 	for _, enemy in ipairs(extract_table(Board:GetPawns(TEAM_ENEMY))) do
-		if enemy and not enemy:IsDead() then
-			maxHealth = math.max(maxHealth, enemy:GetHealth())
+		local ePawn = Board:GetPawn(enemy)
+		if ePawn and not ePawn:IsDead() then
+			maxHealth = math.max(maxHealth, ePawn:GetHealth())
 		end
 	end
 	return maxHealth
