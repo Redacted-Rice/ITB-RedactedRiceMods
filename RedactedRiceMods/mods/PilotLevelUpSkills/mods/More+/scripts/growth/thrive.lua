@@ -14,9 +14,24 @@ local customSkill = SkillGrowth:new{
 	},
 }
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured)
-	local bonus = 1 + math.min(islandsSecured, 3)
+function customSkill:healthBonusForIslands(islandsSecured)
+	return 1 + math.min(islandsSecured, 3)
+end
+
+function customSkill:buildDescription(islandsSecured)
+	local bonus = self:healthBonusForIslands(islandsSecured)
+	return "Current: +" .. bonus .. " Max Health. Secured " ..
+			islandsSecured .. " islands. " .. self._description
+end
+
+function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+	local bonus = self:healthBonusForIslands(islandsSecured)
+	local oldBonus = skill:getHealthBonus() or 0
 	skill:setHealthBonus(bonus)
+	local delta = bonus - oldBonus
+	if securedIsland and Board and pawn and delta > 0 then
+		Board:AddAlert(pawn:GetSpace(), "+" .. delta .. " HP")
+	end
 end
 
 return customSkill

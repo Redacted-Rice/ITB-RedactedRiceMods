@@ -10,7 +10,7 @@ more_plus.config_options = {
 local path = GetParentPath(...)
 
 -- Initialize logger
-more_plus.DEBUG = false
+more_plus.DEBUG = true
 local logger = memhack.logger
 local SUBMODULE = logger.register("More+", "Core", more_plus.DEBUG)
 

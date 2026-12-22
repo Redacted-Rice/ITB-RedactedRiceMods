@@ -15,9 +15,24 @@ local customSkill = SkillGrowth:new{
 	},
 }
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured)
-	local bonus = GRID_BASE + GRID_PER_ISLAND * islandsSecured
+function customSkill:gridBonusForIslands(islandsSecured)
+	return GRID_BASE + GRID_PER_ISLAND * islandsSecured
+end
+
+function customSkill:buildDescription(islandsSecured)
+	local bonus = self:gridBonusForIslands(islandsSecured)
+	return "Current: +" .. bonus .. " Grid Defense. Secured " ..
+			islandsSecured .. " islands. " .. self._description
+end
+
+function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+	local bonus = self:gridBonusForIslands(islandsSecured)
+	local oldBonus = skill:getGridBonus() or 0
 	skill:setGridBonus(bonus)
+	local delta = bonus - oldBonus
+	if securedIsland and Board and pawn and delta > 0 then
+		Board:AddAlert(pawn:GetSpace(), "+" .. delta .. " Grid DEF")
+	end
 end
 
 return customSkill

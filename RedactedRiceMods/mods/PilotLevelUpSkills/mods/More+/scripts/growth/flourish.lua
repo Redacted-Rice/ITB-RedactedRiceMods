@@ -13,9 +13,24 @@ local customSkill = SkillGrowth:new{
 	},
 }
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured)
-	local bonus = islandsSecured >= 2 and 2 or 1
+function customSkill:moveBonusForIslands(islandsSecured)
+	return islandsSecured >= 2 and 2 or 1
+end
+
+function customSkill:buildDescription(islandsSecured)
+	local bonus = self:moveBonusForIslands(islandsSecured)
+	return "Current: +" .. bonus .. " Move. Secured " ..
+			islandsSecured .. " islands. " .. self._description
+end
+
+function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+	local bonus = self:moveBonusForIslands(islandsSecured)
+	local oldBonus = skill:getMoveBonus() or 0
 	skill:setMoveBonus(bonus)
+	local delta = bonus - oldBonus
+	if securedIsland and Board and pawn and delta > 0 then
+		Board:AddAlert(pawn:GetSpace(), "+" .. delta .. " Move")
+	end
 end
 
 return customSkill

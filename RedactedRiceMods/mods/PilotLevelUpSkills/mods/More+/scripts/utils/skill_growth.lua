@@ -6,7 +6,7 @@
 --       ...
 --   })
 --
---   function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandCount)
+--   function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandCount, securedIsland)
 --       ... Update logic for island count
 --   end
 
@@ -17,7 +17,7 @@ SkillGrowth.__index = SkillGrowth
 
 SkillGrowth.skills = {}
 
-SkillGrowth.DEBUG = false
+SkillGrowth.DEBUG = true
 local logger = memhack.logger
 local SUBMODULE = logger.register("More+", "SkillGrowth", SkillGrowth.DEBUG)
 
@@ -29,7 +29,7 @@ function SkillGrowth:new(tbl)
 	return obj
 end
 
-function SkillGrowth:applyBonusForSecuredIslands(pawn, pilot, skill, islandCount)
+function SkillGrowth:applyBonusForSecuredIslands(pawn, pilot, skill, islandCount, securedIsland)
 	logger.logError(SUBMODULE, "SkillGrowth applyBonusForSecuredIslands not implemented for skill %s", self.id)
 end
 
@@ -59,6 +59,7 @@ end
 
 function SkillGrowth:updateSecuredIslandOnBossMissionEnd(mission)
 	if not mission or not mission.BossMission then
+		logger.logDebug(SUBMODULE, "Non-boss mission found")
 		return
 	end
 
@@ -72,7 +73,14 @@ function SkillGrowth:setupEffect()
 	self:refreshSkillBonusesForPawns()
 end
 
-function SkillGrowth:refreshSkillBonusesForPawns()
+function SkillGrowth:refreshDescription(islandCount)
+	if not self._description or not self.description or not self.buildDescription then
+		return
+	end
+	modApi:setText(self.description, self:buildDescription(islandCount))
+end
+
+function SkillGrowth:refreshSkillBonusesForPawns(securedIsland)
 	if not Game then
 		return
 	end
@@ -86,7 +94,7 @@ function SkillGrowth:refreshSkillBonusesForPawns()
 				for _, skillIdx in ipairs(cplus_plus_ex:getPilotSkillIndices(self.id, pilot)) do
 					local pilotSkill = pilot:getLvlUpSkill(skillIdx)
 					if pilotSkill then
-						self:applyBonusForSecuredIslands(pawn, pilot, pilotSkill, islandCount)
+						self:applyBonusForSecuredIslands(pawn, pilot, pilotSkill, islandCount, securedIsland)
 					end
 				end
 			end
@@ -94,22 +102,28 @@ function SkillGrowth:refreshSkillBonusesForPawns()
 	end
 end
 
-function SkillGrowth:refreshAllBonuses()
-	logger.logDebug(SUBMODULE, "Refreshing growth bonuses for %d islands secured", self:getTrackedIslandNumber())
+function SkillGrowth:refreshAllBonuses(securedIsland)
+	local islandCount = self:getTrackedIslandNumber()
+	logger.logDebug(SUBMODULE, "Refreshing growth bonuses for %d islands secured", islandCount)
 	for _, skill in pairs(SkillGrowth.skills) do
-		skill:refreshSkillBonusesForPawns()
+		skill:refreshSkillBonusesForPawns(securedIsland)
+		skill:refreshDescription(islandCount)
 	end
 end
 
 function SkillGrowth:_baseInit()
-	if SkillGrowth._baseInited then
+	logger.logDebug(SUBMODULE, "SkillGrowth _baseInit")
+	cplus_plus_ex.baseClasses.SkillActive:_baseInit()
+	if SkillGrowth._growthBaseInited then
+		logger.logDebug(SUBMODULE, "SkillGrowth _baseInit already inited")
 		return
 	end
-	SkillGrowth._baseInited = true
+	SkillGrowth._growthBaseInited = true
 
 	modApi.events.onMissionEnd:subscribe(function(mission)
 		SkillGrowth:updateSecuredIslandOnBossMissionEnd(mission)
-		SkillGrowth:refreshAllBonuses()
+		local securedIsland = mission and mission.BossMission or false
+		SkillGrowth:refreshAllBonuses(securedIsland)
 	end)
 	modApi.events.onGameEntered:subscribe(function()
 		SkillGrowth:refreshAllBonuses()
@@ -117,6 +131,7 @@ function SkillGrowth:_baseInit()
 	modApi.events.onMissionStart:subscribe(function()
 		SkillGrowth:refreshAllBonuses()
 	end)
+	logger.logDebug(SUBMODULE, "SkillGrowth initialized")
 end
 
 return SkillGrowth

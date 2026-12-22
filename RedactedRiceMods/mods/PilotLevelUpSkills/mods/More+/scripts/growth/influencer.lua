@@ -30,12 +30,28 @@ function customSkill:initSaveData()
 	end
 end
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured)
+function customSkill:totalRepEarned(islandsSecured)
+	if islandsSecured <= 1 then
+		return 0
+	end
+	return (islandsSecured - 1) * islandsSecured / 2
+end
+
+function customSkill:buildDescription(islandsSecured)
+	return "Current: +" .. islandsSecured .. " Rep on island secured. Secured " ..
+			islandsSecured .. " islands. " .. self._description
+end
+
+function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
 	self:initSaveData()
 	local last = GAME.more_plus.influencer.lastIslandSecuredCount
 	if islandsSecured > last and islandsSecured > 1 then
-		Game:AddReputation(islandsSecured - 1)
+		local repGain = islandsSecured - 1
+		Game:AddReputation(repGain)
 		GAME.more_plus.influencer.lastIslandSecuredCount = islandsSecured
+		if securedIsland and Board and pawn then
+			Board:AddAlert(pawn:GetSpace(), "+" .. repGain .. " Rep")
+		end
 	end
 end
 

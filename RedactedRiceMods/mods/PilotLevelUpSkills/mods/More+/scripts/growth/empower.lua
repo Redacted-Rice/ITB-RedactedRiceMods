@@ -13,12 +13,28 @@ local customSkill = SkillGrowth:new{
 	},
 }
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured)
+function customSkill:coresBonusForIslands(islandsSecured)
 	local bonus = islandsSecured >= 1 and 1 or 0
 	if islandsSecured >= 3 then
 		bonus = bonus + 1
 	end
+	return bonus
+end
+
+function customSkill:buildDescription(islandsSecured)
+	local bonus = self:coresBonusForIslands(islandsSecured)
+	return "Current: +" .. bonus .. " Reactor Core(s). Secured " ..
+			islandsSecured .. " islands. " .. self._description
+end
+
+function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+	local bonus = self:coresBonusForIslands(islandsSecured)
+	local oldBonus = skill:getCoresBonus() or 0
 	skill:setCoresBonus(bonus)
+	local delta = bonus - oldBonus
+	if securedIsland and Board and pawn and delta > 0 then
+		Board:AddAlert(pawn:GetSpace(), "+" .. delta .. " Core")
+	end
 end
 
 return customSkill
