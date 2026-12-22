@@ -24,7 +24,7 @@ function customSkill:buildDescription(islandsSecured)
 			islandsSecured .. " islands. " .. self._description
 end
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+function customSkill:applyBonusForSecuredIslands(mission, pawn, pilot, skill, islandsSecured, securedIsland)
 	local bonus = self:healthBonusForIslands(islandsSecured)
 	local oldBonus = skill:getHealthBonus() or 0
 	skill:setHealthBonus(bonus)

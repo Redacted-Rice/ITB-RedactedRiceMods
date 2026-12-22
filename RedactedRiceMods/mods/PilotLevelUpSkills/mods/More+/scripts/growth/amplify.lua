@@ -25,7 +25,7 @@ function customSkill:buildDescription(islandsSecured)
 			islandsSecured .. " islands. " .. self._description
 end
 
-function customSkill:applyBonusForSecuredIslands(pawn, pilot, skill, islandsSecured, securedIsland)
+function customSkill:applyBonusForSecuredIslands(mission, pawn, pilot, skill, islandsSecured, securedIsland)
 	local bonus = self:gridBonusForIslands(islandsSecured)
 	local oldBonus = skill:getGridBonus() or 0
 	skill:setGridBonus(bonus)

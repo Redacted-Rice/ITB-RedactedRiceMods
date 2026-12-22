@@ -33,6 +33,7 @@ if isNewestVersion then
 		SHIELD = "Shield",
 		ADD_DAMAGE = "Add Damage",
 		ITEM_DROP = "Item Drop",
+		REPUTATION = "Reputation",
 	}
 
 	-- Shared preview group settings (More+ / Legendary+ consolidate on these)
@@ -125,6 +126,7 @@ if isNewestVersion then
 		cplus_plus_ex:registerSkillToGroup("Closer", groups.BOOST)
 		cplus_plus_ex:registerSkillToGroup("Thick", groups.STATUS_BASED)
 		cplus_plus_ex:registerSkillToGroup("Invulnerable", groups.REVIVE)
+		cplus_plus_ex:registerSkillToGroup("Popular", groups.REPUTATION)
 	end
 
 	function PlusHelper.registerIconList(iconList)
