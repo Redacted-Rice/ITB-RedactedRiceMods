@@ -106,10 +106,10 @@ _G[baseType].RegisterForgeUpgrades = function(mechType)
 		mechType = mechType,
 		name = "Thermal Venting",
 		tooltip = "StarWars_ATAT_Insulated_Tooltip",
-		onPowered = function(_, pawn)
+		onPowered = function(config, slot, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
 		end,
-		onUnpowered = function(_, pawn)
+		onUnpowered = function(config, slot, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
 		end,
 	})
@@ -117,10 +117,10 @@ _G[baseType].RegisterForgeUpgrades = function(mechType)
 		mechType = mechType,
 		name = "Heavy Plating",
 		tooltip = "StarWars_ATAT_Armored_Tooltip",
-		onPowered = function(_, pawn)
+		onPowered = function(config, slot, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
 		end,
-		onUnpowered = function(_, pawn)
+		onUnpowered = function(config, slot, pawn)
 			_G[baseType].ApplyForgePawnType(pawn)
 		end,
 	})
