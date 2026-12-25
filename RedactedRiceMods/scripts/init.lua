@@ -30,6 +30,7 @@ local libs = {
 	"damageModifierLib",
 	"inGameToolTip",
 	"pawnTypeUtils",
+	"pawnTraits",
 	"passiveEffect",
 	"plusHelper",
 	"predictableRandom",
