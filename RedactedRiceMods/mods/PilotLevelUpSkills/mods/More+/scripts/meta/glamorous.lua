@@ -4,7 +4,7 @@ local REP_BONUS_RATIO = 0.2
 
 local customSkill = SkillGrowth:new{
 	id = "RrGlamorous",
-	icon = "img/combat/icons/icon_mp_RrInfluencer.png",
+	icon = "img/combat/icons/icon_mp_RrGlamorous.png",
 	name = "Glamorous",
 	description = "After securing an island, gain extra Reputation equal to 20% of Rep earned from mission objectives (rounded down).",
 	reusability = cplus_plus_ex.REUSABLILITY.REUSABLE,

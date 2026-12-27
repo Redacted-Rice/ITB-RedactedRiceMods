@@ -1,5 +1,6 @@
 local customSkill = cplus_plus_ex.baseClasses.SkillActive:new{
 	id = "RrBreachwalker",
+	icon = "img/combat/icons/icon_mp_RrBreachwalker.png",
 	name = "Breachwalker",
 	description = "When this pilot is sold, the next mission (that would not already have a secret pod) will spawn one.",
 	reusability = cplus_plus_ex.REUSABLILITY.PER_PILOT,
